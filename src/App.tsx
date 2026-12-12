@@ -285,7 +285,7 @@ function App() {
         <div className="sticky-wrapper" style={{ opacity: url ? 1 : 0.2, transition: 'opacity 0.4s ease' }}>
           <StickyNote 
             id="qr-sticky-note"
-            url={debouncedUrl || "https://ore-no-fusen.vercel.app"} 
+            url={debouncedUrl || "https://ore-no-fusen-lp.pages.dev/"} 
             color="#fff9c4" 
             text={withLogo ? "powered by 俺の付箋" : ""} 
           />
@@ -355,7 +355,7 @@ function App() {
 
         <div style={{ textAlign: 'center', marginTop: '2rem' }}>
           <a 
-            href="https://ore-no-fusen.vercel.app" 
+            href="https://ore-no-fusen-lp.pages.dev/" 
             style={{ 
               color: '#34d399', 
               fontSize: '0.95rem', 
