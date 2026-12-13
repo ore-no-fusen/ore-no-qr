@@ -6,9 +6,10 @@ interface StickyNoteProps {
   color: string;
   text: string;
   id?: string;
+  canvasRef?: React.Ref<HTMLCanvasElement>;
 }
 
-const StickyNote: React.FC<StickyNoteProps> = ({ url, color, text, id }) => {
+const StickyNote: React.FC<StickyNoteProps> = ({ url, color, text, id, canvasRef }) => {
   return (
     <div 
       id={id}
@@ -47,7 +48,8 @@ const StickyNote: React.FC<StickyNoteProps> = ({ url, color, text, id }) => {
         borderRadius: '4px',
         boxShadow: '0 4px 6px rgba(0,0,0,0.05)'
       }}>
-        <QRCodeCanvas 
+        <QRCodeCanvas
+          ref={canvasRef}
           value={url || "https://example.com"} 
           size={180}
           level="H"

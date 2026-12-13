@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { doc, getDoc, setDoc, increment } from 'firebase/firestore';
 import { db } from './firebase';
 import StickyNote from './components/StickyNote';
@@ -8,13 +8,28 @@ declare const __APP_VERSION__: string;
 
 function App() {
   const [url, setUrl] = useState('');
-  const [debouncedUrl, setDebouncedUrl] = useState('');
+  const [preview, setPreview] = useState({ url: '' });
+  const [drawnPreview, setDrawnPreview] = useState<typeof preview | null>(null);
+  const qrCanvasRef = useRef<HTMLCanvasElement>(null);
+  const debouncedUrl = preview.url;
+  const canSave = Boolean(url && url === debouncedUrl && drawnPreview === preview);
 
   // iOSでの入力中断（1文字しか入らない問題）や、重いエフェクトの連発を防ぐための遅延処理
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedUrl(url), 500);
+    const timer = setTimeout(() => setPreview({ url }), 500);
     return () => clearTimeout(timer);
   }, [url]);
+
+  // Wait until QRCodeCanvas has committed its drawing before enabling export.
+  // Match the preview object, not just its URL, in case the URL cycles A → B → A.
+  useEffect(() => {
+    if (!preview.url) return;
+    const frame = requestAnimationFrame(() => {
+      if (qrCanvasRef.current) setDrawnPreview(preview);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [preview]);
+
   const [withLogo, setWithLogo] = useState(true);
   const [generateTime, setGenerateTime] = useState<string>('0.000');
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -124,7 +139,8 @@ function App() {
   }, [debouncedUrl]);
 
   const handleDownload = async () => {
-    if (!url) return;
+    const qrCanvas = qrCanvasRef.current;
+    if (!canSave || !qrCanvas) return;
 
     const canvas = document.createElement('canvas');
     canvas.width = 600;
@@ -135,16 +151,16 @@ function App() {
     ctx.fillStyle = '#fff9c4';
     ctx.fillRect(0, 0, 600, 600);
 
-    const qrSize = 400;
+    const qrSize = 360;
+    // Leave at least four white modules around even the smallest (21-module) QR.
+    const quietZone = 70;
     const qrX = (600 - qrSize) / 2;
     const qrY = (600 - qrSize) / 2 - 20;
     ctx.fillStyle = 'white';
-    ctx.fillRect(qrX - 20, qrY - 20, qrSize + 40, qrSize + 40);
+    ctx.fillRect(qrX - quietZone, qrY - quietZone, qrSize + 2 * quietZone, qrSize + 2 * quietZone);
+    ctx.imageSmoothingEnabled = false;
 
-    const qrCanvas = document.querySelector('canvas') as HTMLCanvasElement;
-    if (qrCanvas) {
-      ctx.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
-    }
+    ctx.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
 
     if (withLogo) {
       ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
@@ -286,6 +302,7 @@ function App() {
         <div className="sticky-wrapper" style={{ opacity: url ? 1 : 0.2, transition: 'opacity 0.4s ease' }}>
           <StickyNote 
             id="qr-sticky-note"
+            canvasRef={qrCanvasRef}
             url={debouncedUrl || "https://ore-no-fusen-lp.pages.dev/"} 
             color="#fff9c4" 
             text={withLogo ? "powered by 俺の付箋" : ""} 
@@ -323,10 +340,10 @@ function App() {
         {/* Save Button (Secondary Action) */}
         <button
           onClick={handleDownload}
-          disabled={!url}
+          disabled={!canSave}
           className="premium-button"
         >
-          QRコードを保存する
+          {url && !canSave ? 'QRコードを作成中…' : 'QRコードを保存する'}
         </button>
         <p className="mobile-help-text">
           iPhoneでは、保存した画像を「写真」アプリで開き、QRコードを長押しするとリンクを開けます。
