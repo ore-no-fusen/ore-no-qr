@@ -244,6 +244,7 @@ function App() {
       
       {/* Header */}
       <div style={{ textAlign: 'center' }} className="animate-fade-in">
+        <a className="official-home-link" href="https://ore-no-fusen-lp.pages.dev/">← 俺の付箋の公式HPへ</a>
         <h1 className="hero-title">俺のQR</h1>
         <p className="hero-subtitle">
           世界一シンプルなQRコードメーカー<br />
