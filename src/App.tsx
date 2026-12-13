@@ -328,7 +328,7 @@ function App() {
           QRコードを保存する
         </button>
         <p className="mobile-help-text">
-          iPhoneの方はスクショして、カメラから画像を選んで画像のQR部分を長押しするとURLに飛べます
+          iPhoneでは、保存した画像を「写真」アプリで開き、QRコードを長押しするとリンクを開けます。
         </p>
       </div>
 
